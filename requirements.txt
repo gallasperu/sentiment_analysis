@@ -1,0 +1,7 @@
+torch
+openpyxl
+matplotlib
+pathlib
+transformers
+PIL
+mpl_toolkits
