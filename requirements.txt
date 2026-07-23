@@ -1,7 +1,9 @@
 torch
+transformers
+safetensors
+streamlit
+pandas
+numpy
 openpyxl
 matplotlib
-pathlib
-transformers
-PIL
-mpl_toolkits
+Pillow
