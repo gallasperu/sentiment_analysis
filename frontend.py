@@ -348,6 +348,72 @@ def implementarDial2(labels,colors,arrow,title):
     plt.tight_layout()
     return fig
 
+def implementarDial3(labels,colors,arrow,title,scale=1.0): 
+    
+    #implementarDial2 con scale
+    
+    N = len(labels)
+    if arrow > N: 
+        raise Exception("\n\nThe category ({}) is greated than \
+        the length\nof the labels ({})".format(arrow, N))
+ 
+    
+    if isinstance(colors, str):
+        cmap = plt.get_cmap(colors, N)
+        cmap = cmap(np.arange(N))
+        colors = cmap[::-1,:].tolist()
+    if isinstance(colors, list): 
+        if len(colors) == N:
+            colors = colors[::-1]
+        else: 
+            raise Exception("\n\nnumber of colors {} not equal \
+            to number of categories{}\n".format(len(colors), N))
+    
+    fig, ax = plt.subplots()
+
+    ang_range, mid_points = degree_range(N)
+
+    labels = labels[::-1]
+    
+
+    patches = []
+    for ang, c in zip(ang_range, colors): 
+        # sectors
+        patches.append(Wedge((0.,0.), .4*scale, *ang, facecolor='w', lw=2))
+        # arcs
+        patches.append(Wedge((0.,0.), .4*scale, *ang, width=0.10*scale, facecolor=c, lw=2, alpha=0.5*scale))
+    
+    for p in patches:
+        ax.add_patch(p)
+
+    for mid, lab in zip(mid_points, labels): 
+
+        ax.text(0.35*scale * np.cos(np.radians(mid)), 0.35*scale * np.sin(np.radians(mid)), lab, \
+            horizontalalignment='center', verticalalignment='center', fontsize=10, \
+            fontweight='bold', rotation = rot_text(mid))
+
+    r = Rectangle((-0.4*scale,-0.1*scale),0.8*scale,0.1*scale, facecolor='w', lw=2)
+    ax.add_patch(r)
+    
+    ax.text(0, -0.05*scale, title, horizontalalignment='center', \
+         verticalalignment='center', fontsize=12, fontweight='bold')
+
+
+    pos = mid_points[abs(arrow - N)]
+    
+    ax.arrow(0, 0, 0.225*scale * np.cos(np.radians(pos)), 0.225*scale * np.sin(np.radians(pos)), \
+                 width=0.04*scale, head_width=0.09, head_length=0.1*scale, fc='k', ec='k')
+    
+    ax.add_patch(Circle((0, 0), radius=0.02*scale, facecolor='k'))
+    ax.add_patch(Circle((0, 0), radius=0.01*scale, facecolor='w', zorder=11*scale))
+
+    
+    ax.set_frame_on(False)
+    ax.axes.set_xticks([])
+    ax.axes.set_yticks([])
+    ax.axis('equal')
+    plt.tight_layout()
+    return fig
 
 
 # ##########################################
@@ -518,10 +584,10 @@ def implementarFeedback(resultado) :
             plotStatistics2()     
 
 def calculate_arrow(labels,resPred):
-    '''num_labels=len(labels)
+    num_labels=len(labels)
     step=1/num_labels
     xant=xact=0
-    i=0
+    i=1
     while xact<1:
         xact+=step
         if resPred>=xant and resPred<xact:
@@ -529,8 +595,13 @@ def calculate_arrow(labels,resPred):
         else:
             xant=xact
         i+=1
-    return int(i)'''
-         
+    pos=int(i)
+    if pos>num_labels:
+        return pos-1
+    else:
+        return pos
+
+    '''    
     n = len(labels)
 
     if resPred < 0:
@@ -539,13 +610,12 @@ def calculate_arrow(labels,resPred):
     if resPred > 1:
         return n
 
-    idx = int(resPred * n)
+    idx = round(resPred * n)
 
-    if idx >= n:
-        idx = n - 1
+    if idx > n:
+        idx = n 
 
-    return idx + 1
-    
+    return idx '''
     
                 
 def printHeader(model,tokenizer):
@@ -601,8 +671,8 @@ def printHeader(model,tokenizer):
                     if len(contenidoList)!=0:
                         prediccion_suma/=len(contenidoList)
                         total_logits/=len(contenidoList)
-                        st.write('prediccion suma ',prediccion_suma)
-                        st.write('total logits ',total_logits)
+                        #st.write('prediccion suma ',prediccion_suma)
+                        #st.write('total logits ',total_logits)
                         #prediccion=sigmoid(total_logits)
                         #prediccion=softmax(total_logits)
                         score=torch.sigmoid(total_logits)
@@ -642,15 +712,17 @@ def printHeader(model,tokenizer):
                     #implementarDial1(prediccion)
                     labels=['EXT-IZQ','IZQ','CTRO-IZQ','CENTRO','CTRO-DER','DER','EXT-DER']
                     #arrow_suma=calculate_arrow(labels,prediccion_suma)
-                    arrow=calculate_arrow(labels,prediccion)
+                    st.write("prediccion_suma=",prediccion_suma)
+                    #st.write("prediccion=",prediccion)
+                    arrow=calculate_arrow(labels,prediccion_suma)
                     st.write('arrow ',arrow)
-                    st.write('Haciendo una interpolación lineal en cada espacio ideológico su sentimiento político es:',labels[arrow])
+                    st.write('Haciendo una interpolación lineal en cada espacio ideológico su sentimiento político es:',labels[arrow-1])
                     colors=["#138C40","#2bad4e","#f2a529","#f6ee54", "#f2a529","#f25829",'#D61F07']
                     #st.write('prediccion suma ',prediccion_suma)
                     #st.write('arrow_suma ',arrow_suma)
                     #st.write('prediccion ',prediccion)
                     #st.write('arrow ',arrow)
-                    fig=implementarDial2(labels,colors,arrow,'Posicion ideológica')
+                    fig=implementarDial3(labels,colors,arrow,'Posicion ideológica',0.5)
                     st.pyplot(fig, use_container_width=True)
                     #fig1=runDial(int(arrow*100))   
                     #st.pyplot(fig1, use_container_width=True)             
