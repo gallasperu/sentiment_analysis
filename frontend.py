@@ -716,6 +716,7 @@ def printHeader(model,tokenizer):
                     #st.write("prediccion=",prediccion)
                     arrow=calculate_arrow(labels,prediccion_suma)
                     st.write('arrow ',arrow)
+                    st.write('labels ',labels)
                     st.write('Haciendo una interpolación lineal en cada espacio ideológico su sentimiento político es:',labels[arrow-1])
                     colors=["#138C40","#2bad4e","#f2a529","#f6ee54", "#f2a529","#f25829",'#D61F07']
                     #st.write('prediccion suma ',prediccion_suma)
