@@ -584,6 +584,7 @@ def implementarFeedback(resultado) :
             plotStatistics2()     
 
 def calculate_arrow(labels,resPred):
+    #Calcula la posición del indicador en el dial de acuerdo con la predicción del modelo
     num_labels=len(labels)
     step=1/num_labels
     xant=xact=0
@@ -600,24 +601,7 @@ def calculate_arrow(labels,resPred):
         return pos-1
     else:
         return pos
-
-
-    '''    
-    n = len(labels)
-
-    if resPred < 0:
-        return 1
-
-    if resPred > 1:
-        return n
-
-    idx = round(resPred * n)
-
-    if idx > n:
-        idx = n 
-
-    return idx '''
-    
+   
                 
 def printHeader(model,tokenizer):
     printStaticHeader()
