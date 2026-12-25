@@ -789,11 +789,11 @@ def load_model():
             modelo = AutoModelForSequenceClassification.from_pretrained(f1)
             modelo = modelo.to('cpu')
             loaded_model = True
-            #st.write('Modelo cargado')
+            st.write('Modelo cargado primera vez')
         except Exception as e:
             st.write(f'Error  {str(e)}')
     else:
-        st.write('Modelo cargado')
+        st.write('Modelo ya cargado')
 
 def load_tokenizer():
     try:
